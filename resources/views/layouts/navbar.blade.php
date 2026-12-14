@@ -93,6 +93,9 @@
                 </a>
                 <ul id="report" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                     <li class="sidebar-item">
+                        <a href="{{ route('codePrint.index') }}" class="sidebar-link">Code Print</a>
+                    </li>
+                    <li class="sidebar-item">
                         <a href="/sales-reports" class="sidebar-link">Sales Reports</a>
                     </li>
                     <li class="sidebar-item">
