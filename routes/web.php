@@ -117,6 +117,8 @@ Route::middleware('auth')->group(function () {
         //code printout
         Route::get('/code-print', [CodePrintController::class, 'index'])->name('codePrint.index');
         Route::post('/code-print-generate', [CodePrintController::class, 'generatePDF'])->name('codePrint.generate');
+        Route::post('/uploadExcel', [CodePrintController::class, 'uploadExcel'])->name('codePrint.upload');
+        
     });//camp middleware
 
     //testing

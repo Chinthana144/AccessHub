@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\CodesImport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CodePrintController extends Controller
 {
@@ -52,6 +54,9 @@ class CodePrintController extends Controller
                 $count++;
             }//foreach
         }//has codes
+        else{
+            return redirect()->route('codePrint.index')->with('error', 'No data found in CSV.');
+        }
 
         // dd($print_data);
 
@@ -61,4 +66,54 @@ class CodePrintController extends Controller
 
         return $pdf->stream("Code_Print_PDF.pdf");
     }//generate pdf
+
+    public function uploadExcel(Request $request)
+    {
+        $camp_name = $request->input('camp_name');
+        $package_name = $request->input('package_name');
+        // Validate uploaded Excel file
+        $request->validate([
+            'excel_file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        $import = new CodesImport;
+
+        Excel::import($import, $request->file('excel_file'));
+
+        // Get imported data
+        $codes = $import->rows
+            ->map(fn($row) => $row->toArray())
+            ->filter(fn($row) => !empty($row['username']))
+            ->values()
+            ->all();
+
+        $print_data = [];
+        $count = 1;
+
+        if(count($codes) > 0)
+        {
+            foreach($codes as $code)
+            {
+                $print_data[] = [
+                    'count' => $count,
+                    'camp_name' => $camp_name,
+                    'package_name' => $package_name,
+                    'username' => $code['username'],
+                    'password' => $code['password'],
+                ];
+                $count++;
+            }//foreach
+        }//has data
+        else{
+            return redirect()->route('codePrint.index')->with('error', 'No data found in excel file.');
+        }        
+        // dd($print_data);
+
+        $pdf = Pdf::loadView('pdf.rptCodePrint', compact('print_data'));
+
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->stream("Code_Print_PDF.pdf");
+
+    }//upload excel
 }//code print controller
