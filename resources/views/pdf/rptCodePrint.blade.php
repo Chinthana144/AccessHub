@@ -9,9 +9,11 @@
     <style>
         *{
             box-sizing: border-box;
+            margin: 0;
         }
         body{
             font-family: sans-serif;
+            padding: 15px;
         }
         #tbl_codes{
             width: 100%;

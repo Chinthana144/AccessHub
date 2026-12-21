@@ -94,12 +94,13 @@ class CodePrintController extends Controller
         {
             foreach($codes as $code)
             {
+                $password = str_pad($code['password'], 3, '0', STR_PAD_LEFT);
                 $print_data[] = [
                     'count' => $count,
                     'camp_name' => $camp_name,
                     'package_name' => $package_name,
                     'username' => $code['username'],
-                    'password' => $code['password'],
+                    'password' => $password,
                 ];
                 $count++;
             }//foreach
